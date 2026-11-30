@@ -7,10 +7,10 @@ sites:
     url: https://www.laseway.fit/
     __dangerous__body_down_if_text_missing: "Laseway Fitness Hub"
     maxResponseTime: 10000
-  # Added once the Platform runs on cPanel (runbook step 6). /api/health answers even while the site is locked.
-  # - name: Laseway Online (online.laseway.fit)
-  #   url: https://online.laseway.fit/api/health
-  #   __dangerous__body_down_if_text_missing: '"ok":true'
+  # The Platform on cPanel. /api/health answers even while the site is locked (added 30.11.2026).
+  - name: Laseway Online (online.laseway.fit)
+    url: https://online.laseway.fit/api/health
+    __dangerous__body_down_if_text_missing: '"ok":true'
 
 assignees:
   - ilija-mihajlovic
