@@ -1,0 +1,36 @@
+# Posts each Upptime outage issue to Telegram (Hitno, with sound) and each recovery (Sistem, silent).
+# Replaces the launchd forwarder on Ilija's Mac: a real project never depends on a personal Mac (SHARED-RULES).
+# Upptime opens issues with GH_PAT, so the issues event fires. Secrets: TG_BOT_TOKEN, TG_CHAT_ID,
+# TG_TOPIC_HITNO, TG_TOPIC_SISTEM. Without TG_BOT_TOKEN the run fails and GitHub e-mails the failure instead.
+name: Outage to Telegram
+on:
+  issues:
+    types: [opened, closed]
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: contains(github.event.issue.labels.*.name, 'status')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Send
+        env:
+          TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          CHAT: ${{ secrets.TG_CHAT_ID }}
+          HITNO: ${{ secrets.TG_TOPIC_HITNO }}
+          SISTEM: ${{ secrets.TG_TOPIC_SISTEM }}
+          ACTION: ${{ github.event.action }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.issue.html_url }}
+        run: |
+          set -euo pipefail
+          test -n "$TOKEN" || { echo "TG_BOT_TOKEN is not set"; exit 1; }
+          if [ "$ACTION" = opened ]; then
+            topic="$HITNO"; silent=false; text="🔴 H1 Laseway ne radi: $TITLE $URL"
+          else
+            topic="$SISTEM"; silent=true; text="✅ Laseway opet radi: $TITLE $URL"
+          fi
+          curl -sS --fail-with-body -m 20 "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=$CHAT" --data-urlencode "message_thread_id=$topic" \
+            --data-urlencode "disable_notification=$silent" --data-urlencode "text=$text" > /dev/null
