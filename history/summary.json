@@ -5,44 +5,48 @@
     "icon": "https://icons.duckduckgo.com/ip3/www.laseway.fit.ico",
     "slug": "laseway-fitness-hub-laseway-fit",
     "status": "up",
-    "uptime": "100.00%",
-    "uptimeDay": "100.00%",
-    "uptimeWeek": "100.00%",
-    "uptimeMonth": "100.00%",
-    "uptimeYear": "100.00%",
+    "uptime": "99.96%",
+    "uptimeDay": "99.32%",
+    "uptimeWeek": "99.90%",
+    "uptimeMonth": "99.96%",
+    "uptimeYear": "99.96%",
     "time": 1341,
     "timeDay": 838,
     "timeWeek": 1194,
     "timeMonth": 1341,
     "timeYear": 1341,
-    "dailyMinutesDown": {}
+    "dailyMinutesDown": {
+      "2026-12-18": 10
+    }
   },
   {
     "name": "Laseway Online (online.laseway.fit)",
     "url": "https://online.laseway.fit/api/health",
     "icon": "https://icons.duckduckgo.com/ip3/online.laseway.fit.ico",
     "slug": "laseway-online-online-laseway-fit",
-    "status": "up",
-    "uptime": "100.00%",
-    "uptimeDay": "100.00%",
-    "uptimeWeek": "100.00%",
-    "uptimeMonth": "100.00%",
-    "uptimeYear": "100.00%",
+    "status": "down",
+    "uptime": "99.98%",
+    "uptimeDay": "99.66%",
+    "uptimeWeek": "99.95%",
+    "uptimeMonth": "99.98%",
+    "uptimeYear": "99.98%",
     "time": 818,
     "timeDay": 763,
-    "timeWeek": 723,
+    "timeWeek": 716,
     "timeMonth": 818,
     "timeYear": 818,
-    "dailyMinutesDown": {}
+    "dailyMinutesDown": {
+      "2026-12-18": 5
+    }
   },
   {
     "name": "Laseway Online database",
     "url": "https://online.laseway.fit/api/health",
     "icon": "https://icons.duckduckgo.com/ip3/online.laseway.fit.ico",
     "slug": "laseway-online-database",
-    "status": "up",
+    "status": "down",
     "uptime": "100.00%",
-    "uptimeDay": "100.00%",
+    "uptimeDay": "99.99%",
     "uptimeWeek": "100.00%",
     "uptimeMonth": "100.00%",
     "uptimeYear": "100.00%",
@@ -51,6 +55,8 @@
     "timeWeek": 574,
     "timeMonth": 574,
     "timeYear": 574,
-    "dailyMinutesDown": {}
+    "dailyMinutesDown": {
+      "2026-12-18": 0
+    }
   }
 ]
