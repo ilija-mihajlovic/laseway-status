@@ -1,4 +1,4 @@
-# Posts each Upptime outage issue to Telegram (Hitno, with sound) and each recovery (Sistem, silent).
+# Posts each Upptime outage issue to the phone (ntfy, urgent) and Telegram (Hitno), and each recovery to both (quiet).
 # Replaces the launchd forwarder on Ilija's Mac: a real project never depends on a personal Mac (SHARED-RULES).
 # Upptime opens issues with GH_PAT, so the issues event fires. Secrets: TG_BOT_TOKEN, TG_CHAT_ID,
 # TG_TOPIC_HITNO, TG_TOPIC_SISTEM. Without TG_BOT_TOKEN the run fails and GitHub e-mails the failure instead.
@@ -14,7 +14,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Phone alert (ntfy)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ACTION: ${{ github.event.action }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.issue.html_url }}
+        run: |
+          set -euo pipefail
+          test -n "$NTFY_TOPIC" || { echo "NTFY_TOPIC is not set"; exit 1; }
+          if [ "$ACTION" = opened ]; then
+            t="Laseway ne radi"; prio=urgent; tags=rotating_light
+          else
+            t="Laseway opet radi"; prio=default; tags=white_check_mark
+          fi
+          curl -fsS -m 20 --retry 3 -H "Title: $t" -H "Priority: $prio" -H "Tags: $tags" -H "Click: $URL" \
+            --data-binary "$TITLE" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+
       - name: Send
+        if: always()
         env:
           TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           CHAT: ${{ secrets.TG_CHAT_ID }}
