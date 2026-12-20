@@ -11,6 +11,8 @@ sites:
   - name: Laseway Online (online.laseway.fit)
     url: https://online.laseway.fit/api/health
     __dangerous__body_down_if_text_missing: '"ok":true'
+    # Slow answers count as down too (Ilija 20.12.: no load test before launch, so overload must page the phone).
+    maxResponseTime: 5000
   # The same health answer, down when the database did not answer. Health keeps a good database answer for an hour
   # so Neon can sleep, so this catches an outage that lasts, and the app's own error alerts catch the first minutes.
   - name: Laseway Online database
