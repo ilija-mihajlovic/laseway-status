@@ -1,5 +1,6 @@
 # Dead man's switch for Laseway Online's MariaDB backups, independent of the backup jobs: every 3 hours it looks at the
-# private prod-backups repo for the newest published release mariadb-* (made only after a restore check passed).
+# private prod-backups repo for the newest published production release mariadb-YYYYMMDD-HHMMSS (made only after the
+# restore check and the production check passed; mariadb-rehearsal-* never counts).
 # 26 hours or more without one: ntfy high. 48 hours or more: ntfy urgent. Each run fails too, so GitHub e-mails it.
 # It does nothing until the repository variable MARIADB_BACKUP_LIVE is 1 (set it after the cut-over and the first good
 # release). Reading the private repo uses the secret GH_PAT, which must have read access to prod-backups contents.
