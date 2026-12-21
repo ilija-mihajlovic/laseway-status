@@ -1,0 +1,65 @@
+# Dead man's switch for Laseway Online's MariaDB backups, independent of the backup jobs: every 3 hours it looks at the
+# private prod-backups repo for the newest published release mariadb-* (made only after a restore check passed).
+# 26 hours or more without one: ntfy high. 48 hours or more: ntfy urgent. Each run fails too, so GitHub e-mails it.
+# It does nothing until the repository variable MARIADB_BACKUP_LIVE is 1 (set it after the cut-over and the first good
+# release). Reading the private repo uses the secret GH_PAT, which must have read access to prod-backups contents.
+# Manual run with probe=true only checks that the token can read the releases, whatever the variable says.
+name: MariaDB backup freshness
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Only check that GH_PAT can read the prod-backups releases"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    if: ${{ vars.MARIADB_BACKUP_LIVE == '1' || github.event.inputs.probe == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Newest good MariaDB backup
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          PROBE: ${{ github.event.inputs.probe }}
+        run: |
+          set -uo pipefail
+          if ! releases=$(gh release list -R ilija-mihajlovic/prod-backups --limit 200 --json tagName,publishedAt,isDraft,isPrerelease 2>err.txt); then
+            echo "::error::cannot read the prod-backups releases: $(head -c 200 err.txt)"
+            [ "$PROBE" = true ] && exit 1
+            echo "level=high" >> "$GITHUB_OUTPUT"
+            echo "text=Provjera MariaDB backupa ne može pročitati prod-backups releases (GH_PAT)." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if [ "$PROBE" = true ]; then
+            echo "probe ok: $(echo "$releases" | jq length) releases readable, $(echo "$releases" | jq '[.[] | select(.tagName | startswith("mariadb-"))] | length') of them mariadb-*"
+            exit 0
+          fi
+          res=$(echo "$releases" | sh scripts/mariadb-freshness.sh)
+          level=${res%%|*}; text=${res#*|}
+          echo "$text" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "level=$level" >> "$GITHUB_OUTPUT"
+          echo "text=$text" >> "$GITHUB_OUTPUT"
+          [ "$level" = ok ]
+
+      - name: Phone alert (ntfy)
+        if: ${{ failure() && steps.check.outputs.level != '' && steps.check.outputs.level != 'ok' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          LEVEL: ${{ steps.check.outputs.level }}
+          TEXT: ${{ steps.check.outputs.text }}
+          CLICK: ${{ github.server_url }}/ilija-mihajlovic/prod-backups/actions/workflows/mariadb-backup.yml
+        run: |
+          test -n "$NTFY_TOPIC" || { echo "::error::secret NTFY_TOPIC is not set"; exit 1; }
+          curl -fsS -m 20 --retry 3 -H "Title: Nema svježeg MariaDB backupa" -H "Priority: $LEVEL" -H "Tags: rotating_light" \
+            -H "Click: $CLICK" --data-binary "$TEXT" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
