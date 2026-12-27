@@ -4,12 +4,12 @@
     "url": "https://www.laseway.fit/",
     "icon": "https://icons.duckduckgo.com/ip3/www.laseway.fit.ico",
     "slug": "laseway-fitness-hub-laseway-fit",
-    "status": "up",
-    "uptime": "99.37%",
-    "uptimeDay": "99.16%",
-    "uptimeWeek": "99.88%",
-    "uptimeMonth": "99.37%",
-    "uptimeYear": "99.37%",
+    "status": "down",
+    "uptime": "99.38%",
+    "uptimeDay": "99.32%",
+    "uptimeWeek": "99.90%",
+    "uptimeMonth": "99.38%",
+    "uptimeYear": "99.38%",
     "time": 1267,
     "timeDay": 1263,
     "timeWeek": 1189,
@@ -17,7 +17,7 @@
     "timeYear": 1267,
     "dailyMinutesDown": {
       "2026-12-18": 240,
-      "2026-12-27": 12
+      "2026-12-27": 10
     }
   },
   {
@@ -25,12 +25,12 @@
     "url": "https://online.laseway.fit/api/health",
     "icon": "https://icons.duckduckgo.com/ip3/online.laseway.fit.ico",
     "slug": "laseway-online-online-laseway-fit",
-    "status": "up",
-    "uptime": "99.38%",
-    "uptimeDay": "99.50%",
-    "uptimeWeek": "99.93%",
-    "uptimeMonth": "99.38%",
-    "uptimeYear": "99.38%",
+    "status": "down",
+    "uptime": "99.39%",
+    "uptimeDay": "99.66%",
+    "uptimeWeek": "99.95%",
+    "uptimeMonth": "99.39%",
+    "uptimeYear": "99.39%",
     "time": 787,
     "timeDay": 822,
     "timeWeek": 744,
@@ -38,7 +38,7 @@
     "timeYear": 787,
     "dailyMinutesDown": {
       "2026-12-18": 235,
-      "2026-12-27": 7
+      "2026-12-27": 5
     }
   },
   {
@@ -46,12 +46,12 @@
     "url": "https://online.laseway.fit/api/health",
     "icon": "https://icons.duckduckgo.com/ip3/online.laseway.fit.ico",
     "slug": "laseway-online-database",
-    "status": "up",
-    "uptime": "88.98%",
-    "uptimeDay": "99.83%",
-    "uptimeWeek": "95.20%",
-    "uptimeMonth": "88.98%",
-    "uptimeYear": "88.98%",
+    "status": "down",
+    "uptime": "89.14%",
+    "uptimeDay": "99.99%",
+    "uptimeWeek": "97.85%",
+    "uptimeMonth": "89.14%",
+    "uptimeYear": "89.14%",
     "time": 619,
     "timeDay": 677,
     "timeWeek": 670,
@@ -62,7 +62,7 @@
       "2026-12-21": 0,
       "2026-12-20": 1440,
       "2026-12-19": 492,
-      "2026-12-27": 2
+      "2026-12-27": 0
     }
   }
 ]
