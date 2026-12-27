@@ -12,18 +12,50 @@ jobs:
   notify:
     if: contains(github.event.issue.labels.*.name, 'status')
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
+      # 27.12.2026: one Upptime runner timed out on all three checks for 15 minutes while the host answered the Mac
+      # in the same minute and no request reached the host's log, so one runner's path to the host was cut, not the
+      # site. Before ringing, a fresh runner (another machine, usually another IP) checks the same URL and text.
+      # Only when it fails too does the phone ring. A real outage still rings, 1 to 2 minutes later.
+      - name: Second check from a fresh runner
+        id: recheck
+        if: github.event.action == 'opened'
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          set -uo pipefail
+          case "$TITLE" in
+            *"Fitness Hub"*) url="https://www.laseway.fit/"; want="Laseway Fitness Hub" ;;
+            *database*) url="https://online.laseway.fit/api/health"; want='"db":true' ;;
+            *"Laseway Online"*) url="https://online.laseway.fit/api/health"; want='"ok":true' ;;
+            *) url=""; want="" ;;
+          esac
+          echo "runner IP: $(curl -s -m 10 https://api.ipify.org || echo unknown)"
+          real=yes
+          if [ -n "$url" ]; then
+            for i in 1 2 3; do
+              body=$(curl -s -m 30 "$url" || true)
+              if grep -qF "$want" <<<"$body"; then real=no; echo "try $i: $url answers"; break; fi
+              echo "try $i: $url did not answer with the expected text"; sleep 20
+            done
+          fi
+          echo "real=$real" >> "$GITHUB_OUTPUT"
+
       - name: Phone alert (ntfy)
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           ACTION: ${{ github.event.action }}
+          REAL: ${{ steps.recheck.outputs.real || 'yes' }}
           TITLE: ${{ github.event.issue.title }}
           URL: ${{ github.event.issue.html_url }}
         run: |
           set -euo pipefail
           test -n "$NTFY_TOPIC" || { echo "NTFY_TOPIC is not set"; exit 1; }
-          if [ "$ACTION" = opened ]; then
+          if [ "$ACTION" = opened ] && [ "$REAL" = no ]; then
+            t="Laseway: lažna uzbuna"; prio=low; tags=information_source
+            TITLE="Jedan GitHub server nije mogao doći do hostinga, drugi je provjerio i stranica radi. $TITLE"
+          elif [ "$ACTION" = opened ]; then
             t="Laseway ne radi"; prio=urgent; tags=rotating_light
           else
             t="Laseway opet radi"; prio=default; tags=white_check_mark
@@ -39,12 +71,15 @@ jobs:
           HITNO: ${{ secrets.TG_TOPIC_HITNO }}
           SISTEM: ${{ secrets.TG_TOPIC_SISTEM }}
           ACTION: ${{ github.event.action }}
+          REAL: ${{ steps.recheck.outputs.real || 'yes' }}
           TITLE: ${{ github.event.issue.title }}
           URL: ${{ github.event.issue.html_url }}
         run: |
           set -euo pipefail
           test -n "$TOKEN" || { echo "TG_BOT_TOKEN is not set"; exit 1; }
-          if [ "$ACTION" = opened ]; then
+          if [ "$ACTION" = opened ] && [ "$REAL" = no ]; then
+            topic="$SISTEM"; silent=true; text="ℹ️ Laseway lažna uzbuna (drugi GitHub server je provjerio, radi): $TITLE $URL"
+          elif [ "$ACTION" = opened ]; then
             topic="$HITNO"; silent=false; text="🔴 H1 Laseway ne radi: $TITLE $URL"
           else
             topic="$SISTEM"; silent=true; text="✅ Laseway opet radi: $TITLE $URL"
