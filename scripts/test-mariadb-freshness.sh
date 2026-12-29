@@ -9,8 +9,8 @@ t() { # t NAME JSON EXPECTED-LEVEL
   if [ "$got" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (got $got, want $3)"; fails=$((fails + 1)); fi
 }
 r() { echo "{\"tagName\":\"$1\",\"publishedAt\":\"${4:-2026-12-21T11:00:00Z}\",\"isDraft\":${2:-false},\"isPrerelease\":${3:-false}}"; }
-t "captured 25 h ago is fine"     "[$(r mariadb-20261220-110000)]" ok
-t "captured 26 h ago is high"     "[$(r mariadb-20261220-100000)]" high
+t "captured 31 h ago is fine (GitHub ran the upload 5 h late, 29.12)" "[$(r mariadb-20261220-050000)]" ok
+t "captured 32 h ago is high"     "[$(r mariadb-20261220-040000)]" high
 t "captured 47 h ago is high"     "[$(r mariadb-20261219-130000)]" high
 t "captured 48 h ago is urgent"   "[$(r mariadb-20261219-120000)]" urgent
 t "an old dump published late is still old (review r13 B2: 72.5 h)" "[$(r mariadb-20261218-033000 false false 2026-12-21T11:59:00Z)]" urgent

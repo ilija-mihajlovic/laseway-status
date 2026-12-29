@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: gh release list --json tagName,publishedAt,isDraft,isPrerelease | mariadb-freshness.sh      (env NOW=epoch for tests)
-# Prints "ok|<text>", "high|<text>" (the newest good MariaDB backup captured its data 26 hours ago or more, or none at
+# Prints "ok|<text>", "high|<text>" (the newest good MariaDB backup captured its data 32 hours ago or more (24 h plus GitHub running the nightly upload up to 8 h late: 29.12 it rang at 29 h while the run had not started), or none at
 # all) or "urgent|<text>" (48 hours or more). A good backup is a published release mariadb-YYYYMMDD-HHMMSS in prod-backups:
 # the workflow creates it only after the restore check and the production check passed. Rehearsal releases
 # (mariadb-rehearsal-*) and other tags never count.
@@ -18,5 +18,5 @@ if [ -z "$newest" ]; then echo "high|Nema nijednog dobrog MariaDB backupa (maria
 then_s=${newest%% *}; rest=${newest#* }; id=${rest%% *}; at=${rest#* }
 h=$(( (now - then_s) / 3600 ))
 if [ "$h" -ge 48 ]; then echo "urgent|Zadnji dobar MariaDB backup ima podatke od prije $h sati ($at, mariadb-$id)."
-elif [ "$h" -ge 26 ]; then echo "high|Zadnji dobar MariaDB backup ima podatke od prije $h sati ($at, mariadb-$id)."
+elif [ "$h" -ge 32 ]; then echo "high|Zadnji dobar MariaDB backup ima podatke od prije $h sati ($at, mariadb-$id)."
 else echo "ok|Zadnji dobar MariaDB backup ima podatke od prije $h sati ($at, mariadb-$id)."; fi
